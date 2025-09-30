@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventos - Gestión de Eventos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdf6f0;
+            margin: 0;
+            padding: 20px;
+            color: #4a4a4a;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #8e7dbe;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #a5d8ff;
+            color: #003366;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 5px;
+        }
+        .btn:hover {
+            background-color: #78c2ff;
+        }
+        .btn-create {
+            background-color: #b3e5fc;
+        }
+        .btn-create:hover {
+            background-color: #81d4fa;
+        }
+        .evento {
+            background-color: #f9f4ff;
+            border-left: 4px solid #b39ddb;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        .evento:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .evento h3 {
+            margin: 0 0 8px 0;
+            color: #5e35b1;
+        }
+        .evento p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .evento-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-action {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        .btn-register {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        .btn-edit {
+            background-color: #bbdefb;
+            color: #1565c0;
+        }
+        .btn-delete {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        .user-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #e0e0e0;
+            color: #888;
+            font-size: 14px;
+        }
+        .user-info a {
+            color: #5e35b1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .user-info a:hover {
+            text-decoration: underline;
+        }
+        .empty {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Eventos Disponibles</h1>
+
+        {% if user.is_authenticated %}
+            <div class="actions">
+                <a href="{% url 'crear_evento' %}" class="btn btn-create">➕ Crear Evento</a>
+            </div>
+        {% endif %}
+
+        {% if eventos %}
+            {% for evento in eventos %}
+                <div class="evento">
+                    <h3>{{ evento.nombre }}</h3>
+                    <p><strong>📅 Fecha:</strong> {{ evento.fecha|date:"j \d\e F \d\e Y \a \l\a\s H:i" }}</p>
+                    <p><strong>👤 Organizador:</strong> {{ evento.organizador.username }}</p>
+                    <p><strong>👥 Registros:</strong> {{ evento.registroevento_set.count }}</p>
+                    <div class="evento-actions">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'registrar_en_evento' evento.id %}" class="btn btn-action btn-register">✅ Registrarme</a>
+                            {% if evento.organizador == user %}
+                                <a href="{% url 'editar_evento' evento.id %}" class="btn btn-action btn-edit">✏️ Editar</a>
+                                <a href="{% url 'eliminar_evento' evento.id %}" class="btn btn-action btn-delete">❌ Eliminar</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty">No hay eventos programados por el momento.</p>
+        {% endif %}
+
+        <div class="user-info">
+            {% if user.is_authenticated %}
+                Conectado como: <strong>{{ user.username }}</strong> |
+                <a href="/admin/logout/">🚪 Cerrar sesión</a>
+            {% else %}
+                <a href="/admin/">🔐 Inicia sesión para registrarte en eventos</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
